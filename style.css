@@ -1,0 +1,193 @@
+/* === Reset & Base === */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.hidden { display: none !important; }
+
+/* === Permission Screen === */
+.permission-screen {
+  position: fixed; inset: 0; z-index: 100;
+  background: #0a0a1a;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; color: #e0e0e0; padding: 32px;
+}
+.permission-content { max-width: 320px; }
+.permission-icon { font-size: 64px; margin-bottom: 16px; }
+.permission-content h2 { font-size: 22px; margin-bottom: 12px; color: #fff; }
+.permission-content p { font-size: 14px; line-height: 1.6; color: #999; margin-bottom: 24px; }
+.retry-btn {
+  background: #8b5cf6; color: #fff; border: none; border-radius: 12px;
+  padding: 12px 32px; font-size: 16px; font-weight: 600; cursor: pointer;
+}
+.retry-btn:active { opacity: 0.8; }
+
+/* === Camera UI === */
+.camera-ui {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  background: #000;
+}
+
+#video {
+  position: absolute;
+  width: 1px; height: 1px;
+  opacity: 0; pointer-events: none;
+}
+
+#viewfinder {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+
+/* === Top Style Bar === */
+.style-bar {
+  position: absolute; top: 0; left: 0; right: 0;
+  z-index: 10;
+  padding: 48px 16px 12px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent);
+  text-align: center;
+}
+.style-name {
+  color: #E94560; font-size: 14px; font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* === AI Bubble === */
+.ai-bubble {
+  position: absolute; top: 90px; left: 16px; right: 16px;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-radius: 16px;
+  padding: 14px 16px;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  display: flex; gap: 10px; align-items: flex-start;
+  animation: bubbleIn 0.3s ease;
+}
+.ai-bubble.mood-encouraging { border-color: rgba(16, 185, 129, 0.4); }
+.ai-bubble.mood-adjusting { border-color: rgba(139, 92, 246, 0.4); }
+.ai-bubble-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.ai-bubble-text {
+  color: #e0e0e0; font-size: 14px; line-height: 1.6;
+}
+.ai-bubble.fade-out {
+  animation: bubbleOut 0.5s ease forwards;
+}
+
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes bubbleOut {
+  from { opacity: 1; }
+  to { opacity: 0; transform: translateY(-10px); }
+}
+
+/* === AI Button === */
+.ai-btn {
+  position: absolute;
+  bottom: 140px; left: 50%; transform: translateX(-50%);
+  z-index: 15;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.5);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.ai-btn:active {
+  transform: translateX(-50%) scale(0.9);
+}
+.ai-btn-icon { font-size: 24px; }
+.ai-btn.loading .ai-btn-icon { display: none; }
+.ai-btn.loading .ai-btn-loading { display: flex !important; }
+
+.spinner {
+  width: 24px; height: 24px;
+  border: 3px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* === Bottom Controls === */
+.controls {
+  position: absolute; bottom: 32px; left: 0; right: 0;
+  z-index: 15;
+  display: flex; align-items: center; justify-content: center;
+  gap: 40px; padding: 0 32px;
+}
+
+.control-btn {
+  width: 44px; height: 44px;
+  border-radius: 12px; border: none;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: #fff; font-size: 20px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.control-btn:active { background: rgba(255, 255, 255, 0.3); }
+
+.zoom-btn {
+  font-size: 14px; font-weight: 700;
+  font-family: -apple-system, sans-serif;
+}
+#zoom-label { color: #fff; }
+
+/* === Shutter Button === */
+.shutter-btn {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  background: transparent;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.1s;
+  flex-shrink: 0;
+}
+.shutter-btn:active { transform: scale(0.92); }
+.shutter-inner {
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  display: block;
+}
+
+/* === Flash Overlay === */
+.flash {
+  position: fixed; inset: 0; z-index: 50;
+  background: #fff;
+  animation: flashAnim 0.15s ease-out forwards;
+}
+@keyframes flashAnim {
+  0% { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+
+/* === Toast === */
+.toast {
+  position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%);
+  z-index: 30;
+  background: rgba(16, 185, 129, 0.9);
+  color: #fff; font-size: 14px; font-weight: 600;
+  padding: 8px 20px; border-radius: 20px;
+  animation: toastIn 0.3s ease;
+}
+.toast.fade-out { animation: bubbleOut 0.3s ease forwards; }
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
