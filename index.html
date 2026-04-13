@@ -1,2 +1,69 @@
 <!DOCTYPE html>
-<html><body><h1>FrameCoach</h1></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>FrameCoach</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Camera permission error screen -->
+  <div id="permission-screen" class="permission-screen hidden">
+    <div class="permission-content">
+      <div class="permission-icon">📷</div>
+      <h2>需要相机权限</h2>
+      <p>FrameCoach 需要访问你的相机才能工作。<br>请在浏览器设置中允许相机权限，然后刷新页面。</p>
+      <button id="retry-permission" class="retry-btn">重新请求权限</button>
+    </div>
+  </div>
+
+  <!-- Main camera UI -->
+  <div id="camera-ui" class="camera-ui">
+    <!-- Hidden video source -->
+    <video id="video" autoplay playsinline muted></video>
+
+    <!-- Canvas viewfinder (visible) -->
+    <canvas id="viewfinder"></canvas>
+
+    <!-- Top style bar -->
+    <div class="style-bar">
+      <span class="style-name">✨ 韩女氛围感</span>
+    </div>
+
+    <!-- AI guidance bubble -->
+    <div id="ai-bubble" class="ai-bubble hidden">
+      <div class="ai-bubble-icon">🎤</div>
+      <div id="ai-bubble-text" class="ai-bubble-text">分析中...</div>
+    </div>
+
+    <!-- AI guidance button -->
+    <button id="ai-btn" class="ai-btn" aria-label="AI 指导">
+      <span class="ai-btn-icon">🎤</span>
+      <span class="ai-btn-loading hidden">
+        <span class="spinner"></span>
+      </span>
+    </button>
+
+    <!-- Bottom controls -->
+    <div class="controls">
+      <button id="flip-btn" class="control-btn" aria-label="切换摄像头">🔄</button>
+      <button id="shutter-btn" class="shutter-btn" aria-label="拍照">
+        <span class="shutter-inner"></span>
+      </button>
+      <button id="zoom-btn" class="control-btn zoom-btn" aria-label="焦段切换">
+        <span id="zoom-label">1x</span>
+      </button>
+    </div>
+
+    <!-- Flash overlay for shutter -->
+    <div id="flash" class="flash hidden"></div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast hidden">已保存 ✓</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
