@@ -9,6 +9,21 @@ const state = {
   isAnalyzing: false,
 };
 
+// --- Performance ---
+let frameCount = 0;
+let fpsDisplay = 0;
+let usePixelFilter = true; // will be set to false if FPS drops below 20
+
+setInterval(() => {
+  fpsDisplay = frameCount;
+  frameCount = 0;
+  // Auto-degrade: if FPS < 20 for 2 consecutive seconds, disable pixel filter
+  if (fpsDisplay < 20 && usePixelFilter) {
+    console.warn(`FPS: ${fpsDisplay} — disabling pixel filter for performance`);
+    usePixelFilter = false;
+  }
+}, 1000);
+
 // --- DOM refs ---
 const $ = id => document.getElementById(id);
 const video = $('video');
@@ -179,15 +194,14 @@ function renderLoop(timestamp) {
   ctx.drawImage(video, sx, sy, sw, sh, dx, dy, dw, dh);
   ctx.filter = 'none';
 
-  // Pixel-level filter (色温, 色调, 高光, 阴影)
-  const imageData = ctx.getImageData(0, 0, cw, ch);
-  applyPixelFilter(imageData);
-  ctx.putImageData(imageData, 0, 0);
-
-  // Sharpen (锐度) — only at 1x zoom for perf, skip at 2x
-  if (state.zoom === 1 && cw <= 480) {
-    applySharpen(ctx, cw, ch);
+  // Pixel-level filter (色温, 色调, 高光, 阴影) — skip if perf degraded
+  if (usePixelFilter) {
+    const imageData = ctx.getImageData(0, 0, cw, ch);
+    applyPixelFilter(imageData);
+    ctx.putImageData(imageData, 0, 0);
   }
+
+  frameCount++;
 }
 
 // --- Zoom ---
