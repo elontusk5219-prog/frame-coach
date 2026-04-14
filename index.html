@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>FrameCoach</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <!-- Camera permission error screen -->
@@ -27,9 +27,21 @@
     <!-- Canvas viewfinder (visible) -->
     <canvas id="viewfinder"></canvas>
 
+    <!-- AR Overlay canvas (for composition frame + pose silhouette, not captured in photo) -->
+    <canvas id="ar-overlay" class="ar-overlay"></canvas>
+
     <!-- Top style bar -->
     <div class="style-bar">
-      <span class="style-name">✨ 韩女氛围感</span>
+      <span class="style-name" id="style-name">✨ 韩女氛围感</span>
+    </div>
+
+    <!-- Bottom style indicator (swipe to switch) -->
+    <div class="style-switcher" id="style-switcher">
+      <div class="style-track">
+        <span class="style-option" data-style="original">原相机</span>
+        <span class="style-option active" data-style="korean">韩女氛围感</span>
+      </div>
+      <div class="style-indicator" id="style-indicator"></div>
     </div>
 
     <!-- AI guidance bubble -->
@@ -64,6 +76,6 @@
     <div id="toast" class="toast hidden">已保存 ✓</div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
