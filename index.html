@@ -6,15 +6,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>FrameCoach</title>
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
   <!-- Camera permission error screen -->
   <div id="permission-screen" class="permission-screen hidden">
     <div class="permission-content">
-      <div class="permission-icon">📷</div>
+      <div class="permission-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2d2a4a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </div>
       <h2>需要相机权限</h2>
-      <p>FrameCoach 需要访问你的相机才能工作。<br>请在浏览器设置中允许相机权限，然后刷新页面。</p>
+      <p>FrameCoach 需要访问你的相机才能工作。<br>请在浏览器设置中允许相机权限。</p>
       <button id="retry-permission" class="retry-btn">重新请求权限</button>
     </div>
   </div>
@@ -24,58 +26,82 @@
     <!-- Hidden video source -->
     <video id="video" autoplay playsinline muted></video>
 
-    <!-- Canvas viewfinder (visible) -->
-    <canvas id="viewfinder"></canvas>
-
-    <!-- AR Overlay canvas (for composition frame + pose silhouette, not captured in photo) -->
-    <canvas id="ar-overlay" class="ar-overlay"></canvas>
-
-    <!-- Top style bar -->
-    <div class="style-bar">
-      <span class="style-name" id="style-name">✨ 韩女氛围感</span>
-    </div>
-
-    <!-- Bottom style indicator (swipe to switch) -->
-    <div class="style-switcher" id="style-switcher">
-      <div class="style-track">
-        <span class="style-option" data-style="original">原相机</span>
-        <span class="style-option active" data-style="korean">韩女氛围感</span>
+    <!-- Top bar -->
+    <div class="top-bar">
+      <div class="top-icon" id="flash-toggle-btn">
+        <svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
       </div>
-      <div class="style-indicator" id="style-indicator"></div>
+      <span class="top-title" id="style-title">韩女氛围感</span>
+      <div class="top-icon" id="settings-btn">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </div>
     </div>
 
-    <!-- AI guidance bubble -->
-    <div id="ai-bubble" class="ai-bubble hidden">
-      <div class="ai-bubble-icon">🎤</div>
-      <div id="ai-bubble-text" class="ai-bubble-text">分析中...</div>
+    <!-- Viewfinder (shrinks to fit, not covered by bottom panel) -->
+    <div class="viewfinder-frame" id="viewfinder-frame">
+      <canvas id="viewfinder"></canvas>
+
+      <!-- AI speech bubble (inside viewfinder, bottom) -->
+      <div id="ai-bubble" class="ai-bubble hidden">
+        <div class="ai-bubble-header">
+          <span class="voice-dot" id="voice-dot"></span>
+          <span class="ai-label">AI 指导</span>
+          <span class="ai-mode" id="ai-mode-tag">韩系摄影师</span>
+        </div>
+        <div id="ai-bubble-text" class="ai-bubble-text">分析中...</div>
+      </div>
+
+      <!-- Mini preview card (F4: pose reference, inside viewfinder top-right) -->
+      <div id="mini-preview" class="mini-preview hidden">
+        <div class="mini-preview-label">参考</div>
+        <div class="mini-frame" id="mini-frame">
+          <svg id="mini-pose-svg" viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="mini-caption" id="mini-caption">全身</div>
+        <div class="mini-sub" id="mini-sub">2m · 2x · 右</div>
+      </div>
+
+      <!-- Celebration overlay (inside viewfinder) -->
+      <div id="celebration" class="celebration hidden">
+        <div class="celebration-text" id="celebration-text">绝了!</div>
+      </div>
+
+      <!-- Toast (inside viewfinder) -->
+      <div id="toast" class="toast hidden">已保存</div>
     </div>
 
-    <!-- AI guidance button -->
-    <button id="ai-btn" class="ai-btn" aria-label="AI 指导">
-      <span class="ai-btn-icon">🎤</span>
-      <span class="ai-btn-loading hidden">
-        <span class="spinner"></span>
-      </span>
-    </button>
-
-    <!-- Bottom controls -->
-    <div class="controls">
-      <button id="flip-btn" class="control-btn" aria-label="切换摄像头">🔄</button>
-      <button id="shutter-btn" class="shutter-btn" aria-label="拍照">
-        <span class="shutter-inner"></span>
+    <!-- Action row: AI button + ready button -->
+    <div class="action-bar" id="action-bar">
+      <button id="ai-btn" class="ai-btn" aria-label="AI 指导">
+        <span class="ai-btn-icon">AI建议</span>
+        <span class="ai-btn-loading hidden"><span class="spinner"></span></span>
       </button>
-      <button id="zoom-btn" class="control-btn zoom-btn" aria-label="焦段切换">
-        <span id="zoom-label">1x</span>
+      <button id="ready-btn" class="ready-btn hidden" aria-label="摆好了">
+        <span class="ready-text">摆好了! 拍</span>
       </button>
     </div>
 
-    <!-- Flash overlay for shutter -->
+    <!-- Bottom panel: style switcher + controls -->
+    <div class="bottom-panel">
+      <div class="slide-selector" id="style-switcher">
+        <span class="slide-option" data-style="original">原相机</span>
+        <span class="slide-option active" data-style="korean">韩女氛围感</span>
+      </div>
+      <div class="phone-controls">
+        <button id="flip-btn" class="ctrl-btn flip-btn" aria-label="切换摄像头">
+          <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+        <button id="shutter-btn" class="shutter-btn-new" aria-label="拍照"></button>
+        <button id="zoom-btn" class="ctrl-btn" aria-label="焦段切换">
+          <span id="zoom-label" style="font-size:14px;font-weight:800;color:#fff;">1x</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Flash overlay -->
     <div id="flash" class="flash hidden"></div>
-
-    <!-- Toast notification -->
-    <div id="toast" class="toast hidden">已保存 ✓</div>
   </div>
 
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>
